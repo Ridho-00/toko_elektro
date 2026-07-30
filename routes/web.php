@@ -40,18 +40,21 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Products CRUD & Import
-    Route::get('/products/template', [ProductController::class, 'downloadTemplate'])->name('products.template');
-    Route::post('/products/import', [ProductController::class, 'import'])->name('products.import');
-    Route::resource('products', ProductController::class);
+    // Owner Only Routes Group
+    Route::middleware(\App\Http\Middleware\EnsureUserIsOwner::class)->group(function () {
+        // Products CRUD & Import
+        Route::get('/products/template', [ProductController::class, 'downloadTemplate'])->name('products.template');
+        Route::post('/products/import', [ProductController::class, 'import'])->name('products.import');
+        Route::resource('products', ProductController::class);
 
-    // Stocks
-    Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
-    Route::post('/stocks/entry', [StockController::class, 'storeEntry'])->name('stocks.entry');
+        // Stocks
+        Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
+        Route::post('/stocks/entry', [StockController::class, 'storeEntry'])->name('stocks.entry');
 
-    // Dashboard Exports
-    Route::get('/dashboard/export/excel', [OwnerDashboardController::class, 'exportExcel'])->name('dashboard.export.excel');
-    Route::get('/dashboard/export/pdf', [OwnerDashboardController::class, 'exportPdf'])->name('dashboard.export.pdf');
+        // Dashboard Exports
+        Route::get('/dashboard/export/excel', [OwnerDashboardController::class, 'exportExcel'])->name('dashboard.export.excel');
+        Route::get('/dashboard/export/pdf', [OwnerDashboardController::class, 'exportPdf'])->name('dashboard.export.pdf');
+    });
 });
 
 require __DIR__.'/auth.php';

@@ -13,13 +13,6 @@ use Illuminate\Support\Facades\DB;
 
 class StockController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware(function ($request, $next) {
-            abort_if(!auth()->user()->hasRole('owner'), 403, 'Akses ditolak. Khusus Owner.');
-            return $next($request);
-        });
-    }
 
     public function index(Request $request)
     {
