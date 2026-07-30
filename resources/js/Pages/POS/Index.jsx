@@ -18,7 +18,9 @@ export default function Index({ branch, products, activeShift }) {
     const lastKeyTimeRef = useRef(0);
     const searchInputRef = useRef(null);
 
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const user = usePage().props.auth.user;
+    const isOwner = user.roles && user.roles.includes('owner');
 
     // Filter products based on search
     const filteredProducts = products.filter(p => 
@@ -210,12 +212,19 @@ export default function Index({ branch, products, activeShift }) {
             {/* Top Minimalist Header for POS */}
             <header className="h-16 bg-[#FFFFFF] border-b border-[#E2E5EA] flex justify-between items-center px-6 print:hidden z-10 shrink-0">
                 <div className="flex items-center gap-3">
-                    <div className="p-1 bg-[#2563EB] rounded-lg">
-                        <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                    </div>
-                    <span className="font-extrabold text-lg tracking-tight text-[#1A1D23]">TOKO ELEKTRO ⚡</span>
+                    <button
+                        type="button"
+                        onClick={() => setIsSidebarOpen(true)}
+                        className="flex items-center gap-3 hover:opacity-85 transition cursor-pointer"
+                        title="Buka Navigasi"
+                    >
+                        <div className="p-1 bg-[#2563EB] rounded-lg">
+                            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <span className="font-extrabold text-lg tracking-tight text-[#1A1D23]">TOKO ELEKTRO ⚡</span>
+                    </button>
                     <span className="h-4 w-px bg-[#E2E5EA]"></span>
                     <span className="text-sm font-bold text-[#6B7280]">Cabang: <span className="text-[#2563EB]">{branch.name}</span></span>
                 </div>
@@ -558,6 +567,121 @@ export default function Index({ branch, products, activeShift }) {
                             </button>
                         </div>
                     </div>
+                </div>
+            )}
+
+            {/* Sliding Sidebar Drawer */}
+            {isSidebarOpen && (
+                <div className="fixed inset-0 z-50 flex print:hidden animate-fade-in">
+                    {/* Backdrop */}
+                    <div
+                        className="fixed inset-0 bg-[#1A1D23]/40 backdrop-blur-xs transition-opacity duration-200"
+                        onClick={() => setIsSidebarOpen(false)}
+                    ></div>
+
+                    {/* Drawer Content */}
+                    <aside className="w-64 bg-[#FFFFFF] border-r border-[#E2E5EA] flex flex-col relative h-full z-20 shadow-2xl">
+                        {/* Header logo & Close button */}
+                        <div className="h-16 flex items-center justify-between px-6 border-b border-[#E2E5EA] bg-[#FFFFFF]">
+                            <div className="flex items-center gap-3">
+                                <div className="p-1 bg-[#2563EB] rounded-lg">
+                                    <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                </div>
+                                <span className="font-extrabold text-lg tracking-tight text-[#1A1D23]">TOKO ELEKTRO</span>
+                            </div>
+                            <button
+                                onClick={() => setIsSidebarOpen(false)}
+                                className="text-[#6B7280] hover:text-[#1A1D23] text-2xl font-bold cursor-pointer"
+                                title="Tutup Menu"
+                            >
+                                &times;
+                            </button>
+                        </div>
+
+                        {/* Navigation Items */}
+                        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto bg-[#FFFFFF]">
+                            {isOwner && (
+                                <>
+                                    <Link
+                                        href="/dashboard"
+                                        className="flex items-center px-4 py-3 rounded-lg text-base font-semibold text-[#6B7280] hover:bg-[#F5F6F8] hover:text-[#1A1D23] transition duration-150"
+                                    >
+                                        <svg className="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                        </svg>
+                                        Dashboard
+                                    </Link>
+                                    <Link
+                                        href="/products"
+                                        className="flex items-center px-4 py-3 rounded-lg text-base font-semibold text-[#6B7280] hover:bg-[#F5F6F8] hover:text-[#1A1D23] transition duration-150"
+                                    >
+                                        <svg className="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m-8-4V14M4 7v10l8 4" />
+                                        </svg>
+                                        Inventory
+                                    </Link>
+                                    <Link
+                                        href="/stocks"
+                                        className="flex items-center px-4 py-3 rounded-lg text-base font-semibold text-[#6B7280] hover:bg-[#F5F6F8] hover:text-[#1A1D23] transition duration-150"
+                                    >
+                                        <svg className="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                                        </svg>
+                                        Stok Masuk
+                                    </Link>
+                                </>
+                            )}
+
+                            <Link
+                                href="/attendance"
+                                className="flex items-center px-4 py-3 rounded-lg text-base font-semibold text-[#6B7280] hover:bg-[#F5F6F8] hover:text-[#1A1D23] transition duration-150"
+                            >
+                                <svg className="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Status Shift
+                            </Link>
+
+                            <Link
+                                href="/pos"
+                                className="flex items-center px-4 py-3 rounded-lg text-base font-semibold bg-[#2563EB]/10 text-[#2563EB] border-l-4 border-[#2563EB] pl-3 transition duration-150"
+                            >
+                                <svg className="w-6 h-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                </svg>
+                                POS Kasir
+                            </Link>
+                        </nav>
+
+                        {/* User info */}
+                        <div className="p-4 border-t border-[#E2E5EA] bg-[#FFFFFF] flex flex-col gap-3">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-[#2563EB]/10 flex items-center justify-center font-bold text-[#2563EB]">
+                                    {user.name.charAt(0).toUpperCase()}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-bold text-[#1A1D23] truncate">{user.name}</p>
+                                    <p className="text-xs text-[#6B7280] truncate capitalize">
+                                        {isOwner ? 'Owner' : 'Kasir'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <Link
+                                href={route('logout')}
+                                method="post"
+                                as="button"
+                                className="w-full py-2.5 px-4 bg-[#F5F6F8] hover:bg-[#DC2626]/10 hover:text-[#DC2626] text-[#6B7280] font-bold rounded-lg text-sm transition duration-150 flex items-center justify-center gap-2 border border-[#E2E5EA] hover:border-[#DC2626]/20 cursor-pointer"
+                            >
+                                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                                Keluar
+                            </Link>
+                        </div>
+                    </aside>
                 </div>
             )}
         </div>
