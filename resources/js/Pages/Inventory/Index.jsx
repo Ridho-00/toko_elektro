@@ -1,4 +1,4 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import OwnerLayout from '@/Layouts/OwnerLayout';
 import { Head, useForm, router } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -26,7 +26,7 @@ export default function Index({ products, branches, filters }) {
     });
 
     const handleSearch = (e) => {
-        e.preventDefault();
+        if (e) e.preventDefault();
         applyFilters({ search: searchTerm, branch_id: selectedBranch, low_stock: lowStockFilter });
     };
 
@@ -67,7 +67,6 @@ export default function Index({ products, branches, filters }) {
     const openEditModal = (product) => {
         setEditingProduct(product);
         
-        // Map existing stocks or default to 0
         const mappedStocks = branches.map(b => {
             const match = product.stocks.find(s => s.branch_id === b.id);
             return {
@@ -115,253 +114,290 @@ export default function Index({ products, branches, filters }) {
     };
 
     return (
-        <AuthenticatedLayout
-            header={<h2 className="text-xl font-semibold leading-tight text-gray-800 dark:text-gray-200">Manajemen Stok & Produk (Inventory)</h2>}
-        >
+        <OwnerLayout>
             <Head title="Inventory" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    
-                    {/* Filter and Actions Bar */}
-                    <div className="mb-6 flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
-                        {/* Search and Filters */}
-                        <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl shadow dark:bg-gray-800 border border-gray-100 dark:border-gray-700 flex-1">
-                            <div className="relative flex-1 min-w-[200px]">
-                                <input
-                                    type="text"
-                                    placeholder="Cari barcode atau nama..."
-                                    className="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-900 text-gray-800 dark:text-gray-200 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
-                            </div>
-                            
-                            <select
-                                className="rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-900 text-gray-800 dark:text-gray-200 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
-                                value={selectedBranch}
-                                onChange={handleBranchChange}
-                            >
-                                <option value="">Semua Cabang</option>
-                                {branches.map(b => (
-                                    <option key={b.id} value={b.id}>{b.name}</option>
-                                ))}
-                            </select>
-
-                            <label className="flex items-center gap-2 cursor-pointer select-none text-sm text-gray-700 dark:text-gray-300">
-                                <input
-                                    type="checkbox"
-                                    className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900"
-                                    checked={lowStockFilter}
-                                    onChange={handleLowStockChange}
-                                />
-                                Stok Menipis
-                            </label>
-
-                            <button
-                                type="submit"
-                                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition"
-                            >
-                                Filter
-                            </button>
-                        </form>
-
-                        {/* Action buttons */}
-                        <div className="flex gap-2">
-                            <button
-                                onClick={openCreateModal}
-                                className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition shadow-lg shadow-emerald-500/20 flex items-center gap-1.5"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                                </svg>
-                                Tambah Barang
-                            </button>
-                            <button
-                                onClick={() => setIsImportOpen(true)}
-                                className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition shadow-lg shadow-blue-500/20 flex items-center gap-1.5"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
-                                </svg>
-                                Impor Excel
-                            </button>
-                        </div>
+            <div className="space-y-6">
+                {/* Header Title & Actions */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2E5EA] pb-5">
+                    <div>
+                        <h1 className="text-3xl font-extrabold text-[#1A1D23]">Data Inventory Barang</h1>
+                        <p className="text-sm text-[#6B7280] mt-1">Kelola data barang elektronik, HPP, harga jual, dan stok per cabang.</p>
                     </div>
 
-                    {/* Low stock indicators banner */}
-                    {products.data.some(p => p.stocks.some(s => s.stock <= s.min_stock)) && (
-                        <div className="mb-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg dark:bg-red-950/20 dark:border-red-600 flex items-center gap-3">
-                            <span className="relative flex h-3 w-3">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                    <div className="flex gap-3">
+                        <button
+                            onClick={openCreateModal}
+                            className="px-5 py-2.5 bg-[#2563EB] hover:bg-[#2563EB]/90 text-white rounded-lg text-sm font-bold shadow transition flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Tambah Barang
+                        </button>
+                        <button
+                            onClick={() => setIsImportOpen(true)}
+                            className="px-5 py-2.5 bg-[#16A34A] hover:bg-[#16A34A]/90 text-white rounded-lg text-sm font-bold shadow transition flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                            </svg>
+                            Impor Excel
+                        </button>
+                    </div>
+                </div>
+
+                {/* Filters Row */}
+                <div className="bg-[#FFFFFF] p-4 rounded-xl border border-[#E2E5EA] shadow-sm flex flex-col md:flex-row md:items-center gap-4">
+                    <form onSubmit={handleSearch} className="flex-1 flex flex-wrap items-center gap-3">
+                        <div className="relative flex-1 min-w-[240px]">
+                            <span className="absolute inset-y-0 left-0 flex items-center pl-3">
+                                <svg className="w-5 h-5 text-[#6B7280]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
                             </span>
-                            <span className="text-sm font-medium text-red-700 dark:text-red-300">
-                                Perhatian: Beberapa produk memiliki stok di bawah batas minimum (Low Stock Alert).
-                            </span>
+                            <input
+                                type="text"
+                                placeholder="Cari barcode atau nama barang..."
+                                className="w-full pl-10 rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB]"
+                                value={searchTerm}
+                                onChange={(e) => {
+                                    setSearchTerm(e.target.value);
+                                    // Live filter as user types
+                                    router.get(route('products.index'), {
+                                        search: e.target.value,
+                                        branch_id: selectedBranch,
+                                        low_stock: lowStockFilter
+                                    }, { preserveState: true, replace: true });
+                                }}
+                            />
+                        </div>
+                        
+                        <select
+                            className="rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB] cursor-pointer font-semibold py-2 px-3 shadow-sm"
+                            value={selectedBranch}
+                            onChange={handleBranchChange}
+                        >
+                            <option value="">Semua Cabang</option>
+                            {branches.map(b => (
+                                <option key={b.id} value={b.id}>{b.name}</option>
+                            ))}
+                        </select>
+
+                        <label className="flex items-center gap-2 cursor-pointer select-none text-sm text-[#1A1D23] font-bold">
+                            <input
+                                type="checkbox"
+                                className="rounded border-[#E2E5EA] text-[#2563EB] focus:ring-[#2563EB] h-5 w-5"
+                                checked={lowStockFilter}
+                                onChange={handleLowStockChange}
+                            />
+                            Tampilkan Stok Menipis
+                        </label>
+                    </form>
+                </div>
+
+                {/* Table Data (Spreadsheet Style) */}
+                <div className="bg-[#FFFFFF] rounded-2xl border border-[#E2E5EA] shadow-sm overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-left text-sm text-[#6B7280]">
+                            <thead className="bg-[#F5F6F8] text-xs uppercase text-[#1A1D23] font-extrabold border-b border-[#E2E5EA]">
+                                <tr>
+                                    <th scope="col" className="px-6 py-4">Kode (Barcode)</th>
+                                    <th scope="col" className="px-6 py-4">Nama Barang</th>
+                                    <th scope="col" className="px-6 py-4">HPP (Harga Modal)</th>
+                                    <th scope="col" className="px-6 py-4">Harga Jual</th>
+                                    <th scope="col" className="px-6 py-4">Stok per Cabang</th>
+                                    <th scope="col" className="px-6 py-4 text-center">Status</th>
+                                    <th scope="col" className="px-6 py-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#E2E5EA]">
+                                {products.data.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="7" className="px-6 py-12 text-center text-[#6B7280] font-semibold">
+                                            Tidak ada barang ditemukan.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    products.data.map(product => {
+                                        // Determine if low stock on selected branch (or any branch if semua)
+                                        let isLow = false;
+                                        if (selectedBranch) {
+                                            const match = product.stocks.find(s => s.branch_id == selectedBranch);
+                                            isLow = match ? (match.stock <= match.min_stock) : false;
+                                        } else {
+                                            isLow = product.stocks.some(s => s.stock <= s.min_stock);
+                                        }
+
+                                        return (
+                                            <tr
+                                                key={product.id}
+                                                className={`transition-colors duration-150 ${
+                                                    isLow
+                                                        ? 'bg-[#FEE2E2] hover:bg-[#FEE2E2]/80'
+                                                        : 'hover:bg-[#F5F6F8]/40 odd:bg-[#FFFFFF] even:bg-[#F5F6F8]/20'
+                                                }`}
+                                            >
+                                                {/* Barcode */}
+                                                <td className="px-6 py-4 font-mono font-bold text-[#1A1D23]">{product.barcode}</td>
+                                                
+                                                {/* Nama Barang */}
+                                                <td className="px-6 py-4 font-bold text-[#1A1D23]">{product.name}</td>
+                                                
+                                                {/* HPP */}
+                                                <td className="px-6 py-4 text-[#1A1D23]">
+                                                    Rp {Number(product.hpp).toLocaleString('id-ID')}
+                                                </td>
+                                                
+                                                {/* Harga Jual */}
+                                                <td className="px-6 py-4 text-[#1A1D23] font-bold">
+                                                    Rp {Number(product.price).toLocaleString('id-ID')}
+                                                </td>
+                                                
+                                                {/* Stok per Cabang */}
+                                                <td className="px-6 py-4">
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {branches.map(branch => {
+                                                            const stockMatch = product.stocks.find(s => s.branch_id === branch.id);
+                                                            const qty = stockMatch ? stockMatch.stock : 0;
+                                                            const min = stockMatch ? stockMatch.min_stock : 5;
+                                                            const branchLow = qty <= min;
+                                                            return (
+                                                                <div
+                                                                    key={branch.id}
+                                                                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                                                        branchLow
+                                                                            ? 'bg-[#DC2626]/10 text-[#DC2626] border border-[#DC2626]/20'
+                                                                            : 'bg-[#F5F6F8] text-[#1A1D23] border border-[#E2E5EA]'
+                                                                    }`}
+                                                                >
+                                                                    <span>{branch.name}:</span>
+                                                                    <span className="font-bold">{qty}</span>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </td>
+
+                                                {/* Status Badge */}
+                                                <td className="px-6 py-4 text-center">
+                                                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
+                                                        isLow
+                                                            ? 'bg-[#DC2626] text-white'
+                                                            : 'bg-[#16A34A] text-white'
+                                                    }`}>
+                                                        {isLow ? '🔴 Rendah' : '🟢 Aman'}
+                                                    </span>
+                                                </td>
+
+                                                {/* Aksi */}
+                                                <td className="px-6 py-4 text-right">
+                                                    <div className="flex justify-end gap-3">
+                                                        <button
+                                                            onClick={() => openEditModal(product)}
+                                                            className="p-1 bg-[#F5F6F8] hover:bg-[#2563EB]/10 text-[#6B7280] hover:text-[#2563EB] rounded transition duration-150 cursor-pointer"
+                                                            title="Edit Barang"
+                                                        >
+                                                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                                            </svg>
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleDelete(product.id)}
+                                                            className="p-1 bg-[#F5F6F8] hover:bg-[#DC2626]/10 text-[#6B7280] hover:text-[#DC2626] rounded transition duration-150 cursor-pointer"
+                                                            title="Hapus Barang"
+                                                        >
+                                                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Pagination */}
+                    {products.links && products.links.length > 3 && (
+                        <div className="flex items-center justify-between border-t border-[#E2E5EA] px-6 py-4 bg-[#F5F6F8]/50">
+                            <div className="text-sm text-[#6B7280]">
+                                Menampilkan <span className="font-bold text-[#1A1D23]">{products.from || 0}</span> sampai <span className="font-bold text-[#1A1D23]">{products.to || 0}</span> dari <span className="font-bold text-[#1A1D23]">{products.total}</span> data
+                            </div>
+                            <div className="flex gap-1">
+                                {products.links.map((link, i) => (
+                                    <button
+                                        key={i}
+                                        disabled={!link.url}
+                                        onClick={() => router.get(link.url, { search: searchTerm, branch_id: selectedBranch, low_stock: lowStockFilter }, { preserveState: true })}
+                                        className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition ${
+                                            link.active
+                                                ? 'bg-[#2563EB] text-white shadow-sm'
+                                                : link.url
+                                                ? 'text-[#6B7280] hover:bg-[#F5F6F8] hover:text-[#1A1D23]'
+                                                : 'text-gray-300 cursor-not-allowed'
+                                        }`}
+                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                    />
+                                ))}
+                            </div>
                         </div>
                     )}
-
-                    {/* Products Grid / Table */}
-                    <div className="overflow-hidden bg-white shadow-xl rounded-2xl border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
-                        <div className="overflow-x-auto">
-                            <table className="w-full border-collapse text-left text-sm text-gray-500 dark:text-gray-400">
-                                <thead className="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-700 dark:text-gray-300">
-                                    <tr>
-                                        <th scope="col" className="px-6 py-4 font-semibold">Barcode</th>
-                                        <th scope="col" className="px-6 py-4 font-semibold">Nama Barang</th>
-                                        <th scope="col" className="px-6 py-4 font-semibold">HPP (Harga Modal)</th>
-                                        <th scope="col" className="px-6 py-4 font-semibold">Harga Jual</th>
-                                        <th scope="col" className="px-6 py-4 font-semibold">Stok per Cabang</th>
-                                        <th scope="col" className="px-6 py-4 font-semibold text-right">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                                    {products.data.length === 0 ? (
-                                        <tr>
-                                            <td colSpan="6" className="px-6 py-8 text-center text-gray-400">
-                                                Tidak ada produk ditemukan.
-                                            </td>
-                                        </tr>
-                                    ) : (
-                                        products.data.map(product => {
-                                            return (
-                                                <tr key={product.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
-                                                    <td className="px-6 py-4 font-mono font-medium text-gray-900 dark:text-gray-100">{product.barcode}</td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="font-semibold text-gray-900 dark:text-gray-100">{product.name}</div>
-                                                    </td>
-                                                    <td className="px-6 py-4 text-gray-600 dark:text-gray-300">
-                                                        Rp {Number(product.hpp).toLocaleString('id-ID')}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-gray-900 dark:text-gray-100 font-semibold">
-                                                        Rp {Number(product.price).toLocaleString('id-ID')}
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="flex flex-wrap gap-2">
-                                                            {branches.map(branch => {
-                                                                const stockMatch = product.stocks.find(s => s.branch_id === branch.id);
-                                                                const qty = stockMatch ? stockMatch.stock : 0;
-                                                                const min = stockMatch ? stockMatch.min_stock : 5;
-                                                                const isLow = qty <= min;
-                                                                return (
-                                                                    <div
-                                                                        key={branch.id}
-                                                                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                                                                            isLow
-                                                                                ? 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-900/50 animate-pulse'
-                                                                                : 'bg-gray-100 text-gray-700 dark:bg-gray-900 dark:text-gray-300'
-                                                                        }`}
-                                                                    >
-                                                                        <span>{branch.name}:</span>
-                                                                        <span className={isLow ? 'font-bold' : ''}>{qty}</span>
-                                                                    </div>
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right">
-                                                        <div className="flex justify-end gap-3">
-                                                            <button
-                                                                onClick={() => openEditModal(product)}
-                                                                className="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-200 font-medium"
-                                                            >
-                                                                Edit
-                                                            </button>
-                                                            <button
-                                                                onClick={() => handleDelete(product.id)}
-                                                                className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-200 font-medium"
-                                                            >
-                                                                Hapus
-                                                            </button>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {/* Pagination */}
-                        {products.links && products.links.length > 3 && (
-                            <div className="flex items-center justify-between border-t border-gray-100 px-6 py-4 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800">
-                                <div className="text-sm text-gray-500 dark:text-gray-400">
-                                    Menampilkan <span className="font-semibold text-gray-800 dark:text-gray-200">{products.from || 0}</span> sampai <span className="font-semibold text-gray-800 dark:text-gray-200">{products.to || 0}</span> dari <span className="font-semibold text-gray-800 dark:text-gray-200">{products.total}</span> data
-                                </div>
-                                <div className="flex gap-1">
-                                    {products.links.map((link, i) => (
-                                        <button
-                                            key={i}
-                                            disabled={!link.url}
-                                            onClick={() => router.get(link.url, { search: searchTerm, branch_id: selectedBranch, low_stock: lowStockFilter }, { preserveState: true })}
-                                            className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                                                link.active
-                                                    ? 'bg-indigo-600 text-white font-medium'
-                                                    : link.url
-                                                    ? 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
-                                                    : 'text-gray-400 cursor-not-allowed'
-                                            }`}
-                                            dangerouslySetInnerHTML={{ __html: link.label }}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </div>
                 </div>
             </div>
 
             {/* Modal Create */}
             {isCreateOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-                    <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 dark:border-gray-700 max-h-[90vh] overflow-y-auto">
-                        <div className="flex justify-between items-center mb-4">
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Tambah Produk Baru</h3>
-                            <button onClick={() => setIsCreateOpen(false)} className="text-gray-400 hover:text-gray-600">&times;</button>
+                    <div className="bg-[#FFFFFF] rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-[#E2E5EA] max-h-[90vh] overflow-y-auto">
+                        <div className="flex justify-between items-center mb-5 border-b border-[#E2E5EA] pb-3">
+                            <h3 className="text-xl font-bold text-[#1A1D23]">Tambah Produk Baru</h3>
+                            <button onClick={() => setIsCreateOpen(false)} className="text-[#6B7280] hover:text-[#1A1D23] text-2xl font-bold cursor-pointer">&times;</button>
                         </div>
-                        <form onSubmit={submitCreate} className="space-y-4">
+                        <form onSubmit={submitCreate} className="space-y-5">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Barcode</label>
+                                    <label className="block text-sm font-bold text-[#1A1D23] mb-1">Barcode</label>
                                     <input
                                         type="text"
                                         required
-                                        className="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                        className="w-full rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB]"
                                         value={data.barcode}
                                         onChange={e => setData('barcode', e.target.value)}
                                     />
                                     {errors.barcode && <div className="text-red-500 text-xs mt-1">{errors.barcode}</div>}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nama Barang</label>
+                                    <label className="block text-sm font-bold text-[#1A1D23] mb-1">Nama Barang</label>
                                     <input
                                         type="text"
                                         required
-                                        className="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                        className="w-full rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB]"
                                         value={data.name}
                                         onChange={e => setData('name', e.target.value)}
                                     />
                                     {errors.name && <div className="text-red-500 text-xs mt-1">{errors.name}</div>}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Harga Beli / HPP (Rp)</label>
+                                    <label className="block text-sm font-bold text-[#1A1D23] mb-1">Harga Beli / HPP (Rp)</label>
                                     <input
                                         type="number"
                                         required
-                                        className="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                        className="w-full rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB]"
                                         value={data.hpp}
                                         onChange={e => setData('hpp', parseFloat(e.target.value))}
                                     />
                                     {errors.hpp && <div className="text-red-500 text-xs mt-1">{errors.hpp}</div>}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Harga Jual (Rp)</label>
+                                    <label className="block text-sm font-bold text-[#1A1D23] mb-1">Harga Jual (Rp)</label>
                                     <input
                                         type="number"
                                         required
-                                        className="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                        className="w-full rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB]"
                                         value={data.price}
                                         onChange={e => setData('price', parseFloat(e.target.value))}
                                     />
@@ -370,19 +406,19 @@ export default function Index({ products, branches, filters }) {
                             </div>
 
                             {/* Stock setting per branch */}
-                            <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-                                <h4 className="font-bold text-sm text-gray-800 dark:text-gray-200 mb-2">Setting Stok per Cabang</h4>
+                            <div className="border-t border-[#E2E5EA] pt-4">
+                                <h4 className="font-bold text-sm text-[#1A1D23] mb-3">Atur Stok per Cabang</h4>
                                 <div className="space-y-3">
                                     {branches.map((b, i) => {
                                         const currentStock = data.stocks.find(s => s.branch_id === b.id);
                                         return (
-                                            <div key={b.id} className="grid grid-cols-3 gap-3 items-center bg-gray-50 dark:bg-gray-900 p-2.5 rounded-lg border border-gray-100 dark:border-gray-800">
-                                                <span className="text-sm font-semibold text-gray-800 dark:text-gray-300">{b.name}</span>
+                                            <div key={b.id} className="grid grid-cols-3 gap-3 items-center bg-[#F5F6F8] p-3 rounded-xl border border-[#E2E5EA]">
+                                                <span className="text-sm font-bold text-[#1A1D23]">{b.name}</span>
                                                 <div>
-                                                    <label className="block text-[10px] uppercase font-bold text-gray-500">Stok Awal</label>
+                                                    <label className="block text-[10px] uppercase font-bold text-[#6B7280] mb-0.5">Stok Awal</label>
                                                     <input
                                                         type="number"
-                                                        className="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 text-xs py-1"
+                                                        className="w-full rounded border-[#E2E5EA] text-[#1A1D23] text-xs py-1"
                                                         value={currentStock ? currentStock.stock : 0}
                                                         onChange={e => {
                                                             const newStocks = [...data.stocks];
@@ -395,10 +431,10 @@ export default function Index({ products, branches, filters }) {
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-[10px] uppercase font-bold text-gray-500">Limit Minimum</label>
+                                                    <label className="block text-[10px] uppercase font-bold text-[#6B7280] mb-0.5">Limit Minimum</label>
                                                     <input
                                                         type="number"
-                                                        className="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 text-xs py-1"
+                                                        className="w-full rounded border-[#E2E5EA] text-[#1A1D23] text-xs py-1"
                                                         value={currentStock ? currentStock.min_stock : 5}
                                                         onChange={e => {
                                                             const newStocks = [...data.stocks];
@@ -416,9 +452,9 @@ export default function Index({ products, branches, filters }) {
                                 </div>
                             </div>
 
-                            <div className="flex justify-end gap-2 border-t border-gray-200 dark:border-gray-700 pt-4">
-                                <button type="button" onClick={() => setIsCreateOpen(false)} className="px-4 py-2 border border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300 rounded-lg text-sm">Batal</button>
-                                <button type="submit" disabled={processing} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium">Simpan</button>
+                            <div className="flex justify-end gap-2 border-t border-[#E2E5EA] pt-4">
+                                <button type="button" onClick={() => setIsCreateOpen(false)} className="px-4 py-2 border border-[#E2E5EA] text-[#6B7280] hover:bg-[#F5F6F8] rounded-lg text-sm font-bold transition cursor-pointer">Batal</button>
+                                <button type="submit" disabled={processing} className="px-4 py-2 bg-[#2563EB] hover:bg-[#2563EB]/90 text-white rounded-lg text-sm font-bold transition cursor-pointer">Simpan</button>
                             </div>
                         </form>
                     </div>
@@ -428,52 +464,52 @@ export default function Index({ products, branches, filters }) {
             {/* Modal Edit */}
             {isEditOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-                    <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 dark:border-gray-700 max-h-[90vh] overflow-y-auto">
-                        <div className="flex justify-between items-center mb-4">
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Edit Produk: {editingProduct?.name}</h3>
-                            <button onClick={() => setIsEditOpen(false)} className="text-gray-400 hover:text-gray-600">&times;</button>
+                    <div className="bg-[#FFFFFF] rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-[#E2E5EA] max-h-[90vh] overflow-y-auto">
+                        <div className="flex justify-between items-center mb-5 border-b border-[#E2E5EA] pb-3">
+                            <h3 className="text-xl font-bold text-[#1A1D23]">Edit Produk: {editingProduct?.name}</h3>
+                            <button onClick={() => setIsEditOpen(false)} className="text-[#6B7280] hover:text-[#1A1D23] text-2xl font-bold cursor-pointer">&times;</button>
                         </div>
-                        <form onSubmit={submitEdit} className="space-y-4">
+                        <form onSubmit={submitEdit} className="space-y-5">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Barcode</label>
+                                    <label className="block text-sm font-bold text-[#1A1D23] mb-1">Barcode</label>
                                     <input
                                         type="text"
                                         required
-                                        className="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                        className="w-full rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB]"
                                         value={data.barcode}
                                         onChange={e => setData('barcode', e.target.value)}
                                     />
                                     {errors.barcode && <div className="text-red-500 text-xs mt-1">{errors.barcode}</div>}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nama Barang</label>
+                                    <label className="block text-sm font-bold text-[#1A1D23] mb-1">Nama Barang</label>
                                     <input
                                         type="text"
                                         required
-                                        className="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                        className="w-full rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB]"
                                         value={data.name}
                                         onChange={e => setData('name', e.target.value)}
                                     />
                                     {errors.name && <div className="text-red-500 text-xs mt-1">{errors.name}</div>}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Harga Beli / HPP (Rp)</label>
+                                    <label className="block text-sm font-bold text-[#1A1D23] mb-1">Harga Beli / HPP (Rp)</label>
                                     <input
                                         type="number"
                                         required
-                                        className="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                        className="w-full rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB]"
                                         value={data.hpp}
                                         onChange={e => setData('hpp', parseFloat(e.target.value))}
                                     />
                                     {errors.hpp && <div className="text-red-500 text-xs mt-1">{errors.hpp}</div>}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Harga Jual (Rp)</label>
+                                    <label className="block text-sm font-bold text-[#1A1D23] mb-1">Harga Jual (Rp)</label>
                                     <input
                                         type="number"
                                         required
-                                        className="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                                        className="w-full rounded-lg border-[#E2E5EA] text-[#1A1D23] text-sm focus:ring-[#2563EB] focus:border-[#2563EB]"
                                         value={data.price}
                                         onChange={e => setData('price', parseFloat(e.target.value))}
                                     />
@@ -482,19 +518,19 @@ export default function Index({ products, branches, filters }) {
                             </div>
 
                             {/* Stock setting per branch */}
-                            <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-                                <h4 className="font-bold text-sm text-gray-800 dark:text-gray-200 mb-2">Setting Stok per Cabang</h4>
+                            <div className="border-t border-[#E2E5EA] pt-4">
+                                <h4 className="font-bold text-sm text-[#1A1D23] mb-3">Atur Stok per Cabang</h4>
                                 <div className="space-y-3">
                                     {branches.map((b, i) => {
                                         const currentStock = data.stocks.find(s => s.branch_id === b.id);
                                         return (
-                                            <div key={b.id} className="grid grid-cols-3 gap-3 items-center bg-gray-50 dark:bg-gray-900 p-2.5 rounded-lg border border-gray-100 dark:border-gray-800">
-                                                <span className="text-sm font-semibold text-gray-800 dark:text-gray-300">{b.name}</span>
+                                            <div key={b.id} className="grid grid-cols-3 gap-3 items-center bg-[#F5F6F8] p-3 rounded-xl border border-[#E2E5EA]">
+                                                <span className="text-sm font-bold text-[#1A1D23]">{b.name}</span>
                                                 <div>
-                                                    <label className="block text-[10px] uppercase font-bold text-gray-500">Stok</label>
+                                                    <label className="block text-[10px] uppercase font-bold text-[#6B7280] mb-0.5">Stok</label>
                                                     <input
                                                         type="number"
-                                                        className="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 text-xs py-1"
+                                                        className="w-full rounded border-[#E2E5EA] text-[#1A1D23] text-xs py-1"
                                                         value={currentStock ? currentStock.stock : 0}
                                                         onChange={e => {
                                                             const newStocks = [...data.stocks];
@@ -507,10 +543,10 @@ export default function Index({ products, branches, filters }) {
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-[10px] uppercase font-bold text-gray-500">Limit Minimum</label>
+                                                    <label className="block text-[10px] uppercase font-bold text-[#6B7280] mb-0.5">Limit Minimum</label>
                                                     <input
                                                         type="number"
-                                                        className="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-950 text-gray-900 dark:text-gray-100 text-xs py-1"
+                                                        className="w-full rounded border-[#E2E5EA] text-[#1A1D23] text-xs py-1"
                                                         value={currentStock ? currentStock.min_stock : 5}
                                                         onChange={e => {
                                                             const newStocks = [...data.stocks];
@@ -528,9 +564,9 @@ export default function Index({ products, branches, filters }) {
                                 </div>
                             </div>
 
-                            <div className="flex justify-end gap-2 border-t border-gray-200 dark:border-gray-700 pt-4">
-                                <button type="button" onClick={() => setIsEditOpen(false)} className="px-4 py-2 border border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300 rounded-lg text-sm">Batal</button>
-                                <button type="submit" disabled={processing} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium">Simpan Perubahan</button>
+                            <div className="flex justify-end gap-2 border-t border-[#E2E5EA] pt-4">
+                                <button type="button" onClick={() => setIsEditOpen(false)} className="px-4 py-2 border border-[#E2E5EA] text-[#6B7280] hover:bg-[#F5F6F8] rounded-lg text-sm font-bold transition cursor-pointer">Batal</button>
+                                <button type="submit" disabled={processing} className="px-4 py-2 bg-[#2563EB] hover:bg-[#2563EB]/90 text-white rounded-lg text-sm font-bold transition cursor-pointer">Simpan Perubahan</button>
                             </div>
                         </form>
                     </div>
@@ -540,28 +576,28 @@ export default function Index({ products, branches, filters }) {
             {/* Modal Import Excel */}
             {isImportOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                    <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 dark:border-gray-700">
-                        <div className="flex justify-between items-center mb-4">
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Impor Produk Massal</h3>
-                            <button onClick={() => setIsImportOpen(false)} className="text-gray-400 hover:text-gray-600">&times;</button>
+                    <div className="bg-[#FFFFFF] rounded-2xl max-w-md w-full p-6 border border-[#E2E5EA] shadow-2xl">
+                        <div className="flex justify-between items-center mb-4 border-b border-[#E2E5EA] pb-3">
+                            <h3 className="text-xl font-bold text-[#1A1D23]">Impor Produk Massal</h3>
+                            <button onClick={() => setIsImportOpen(false)} className="text-[#6B7280] hover:text-[#1A1D23] text-2xl font-bold cursor-pointer">&times;</button>
                         </div>
                         <form onSubmit={submitImport} className="space-y-4">
-                            <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                                Unduh template untuk format yang sesuai sebelum melakukan impor data.
-                                <div className="mt-2">
+                            <div className="text-sm text-[#6B7280] mb-2 leading-relaxed">
+                                Unduh template Excel terlebih dahulu, lengkapi data barang dan stok, lalu upload kembali file tersebut ke sistem.
+                                <div className="mt-3">
                                     <a
                                         href={route('products.template')}
-                                        className="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold inline-flex items-center gap-1"
+                                        className="text-[#2563EB] hover:underline font-bold inline-flex items-center gap-1"
                                     >
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                         </svg>
-                                        Unduh Template CSV
+                                        Unduh Template Excel
                                     </a>
                                 </div>
                             </div>
 
-                            <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-6 text-center hover:border-indigo-500 transition-colors">
+                            <div className="border-2 border-dashed border-[#E2E5EA] hover:border-[#2563EB] rounded-xl p-6 text-center transition duration-150 bg-[#F5F6F8]/50">
                                 <input
                                     type="file"
                                     required
@@ -571,13 +607,13 @@ export default function Index({ products, branches, filters }) {
                                     onChange={e => setImportData('file', e.target.files[0])}
                                 />
                                 <label htmlFor="excel-file" className="cursor-pointer block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-12 h-12 text-gray-400 mx-auto mb-2">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                                    <svg className="w-12 h-12 text-[#6B7280] mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 13h6m-3-3v6m-9 1V4a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                                     </svg>
-                                    <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">Pilih File Excel / CSV</span>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Maksimal file 5MB</p>
+                                    <span className="text-sm font-bold text-[#2563EB]">Pilih File Excel / CSV</span>
+                                    <p className="text-xs text-[#6B7280] mt-1">Maksimal ukuran file 5MB</p>
                                     {importData.file && (
-                                        <div className="mt-3 p-2 bg-indigo-50 dark:bg-indigo-950/20 text-xs text-indigo-700 dark:text-indigo-300 rounded font-semibold truncate">
+                                        <div className="mt-3 p-2 bg-[#2563EB]/10 text-xs text-[#2563EB] rounded font-bold truncate">
                                             {importData.file.name}
                                         </div>
                                     )}
@@ -586,19 +622,19 @@ export default function Index({ products, branches, filters }) {
 
                             {importErrors.file && <div className="text-red-500 text-xs">{importErrors.file}</div>}
                             {importErrors.import_error && (
-                                <div className="p-3 bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900 rounded-lg text-red-700 dark:text-red-400 text-xs font-mono whitespace-pre-wrap max-h-32 overflow-y-auto">
+                                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs font-mono whitespace-pre-wrap max-h-32 overflow-y-auto">
                                     {importErrors.import_error}
                                 </div>
                             )}
 
-                            <div className="flex justify-end gap-2 border-t border-gray-200 dark:border-gray-700 pt-4">
-                                <button type="button" onClick={() => setIsImportOpen(false)} className="px-4 py-2 border border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300 rounded-lg text-sm">Batal</button>
-                                <button type="submit" disabled={importing} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium">Mulai Impor</button>
+                            <div className="flex justify-end gap-2 border-t border-[#E2E5EA] pt-4">
+                                <button type="button" onClick={() => setIsImportOpen(false)} className="px-4 py-2 border border-[#E2E5EA] text-[#6B7280] hover:bg-[#F5F6F8] rounded-lg text-sm font-bold transition cursor-pointer">Batal</button>
+                                <button type="submit" disabled={importing} className="px-4 py-2 bg-[#2563EB] hover:bg-[#2563EB]/90 text-white rounded-lg text-sm font-bold transition cursor-pointer">Mulai Impor</button>
                             </div>
                         </form>
                     </div>
                 </div>
             )}
-        </AuthenticatedLayout>
+        </OwnerLayout>
     );
 }
