@@ -7,6 +7,8 @@ import { useState } from 'react';
 
 export default function AuthenticatedLayout({ header, children }) {
     const user = usePage().props.auth.user;
+    const isOwner = user.roles && user.roles.includes('owner');
+    const isKasir = user.roles && user.roles.includes('kasir');
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
@@ -24,11 +26,39 @@ export default function AuthenticatedLayout({ header, children }) {
                             </div>
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                                {isOwner && (
+                                    <>
+                                        <NavLink
+                                            href={route('dashboard')}
+                                            active={route().current('dashboard')}
+                                        >
+                                            Dashboard
+                                        </NavLink>
+                                        <NavLink
+                                            href={route('products.index')}
+                                            active={route().current('products.*')}
+                                        >
+                                            Inventory
+                                        </NavLink>
+                                        <NavLink
+                                            href={route('stocks.index')}
+                                            active={route().current('stocks.*')}
+                                        >
+                                            Stok Masuk
+                                        </NavLink>
+                                    </>
+                                )}
                                 <NavLink
-                                    href={route('dashboard')}
-                                    active={route().current('dashboard')}
+                                    href={route('pos.index')}
+                                    active={route().current('pos.index')}
                                 >
-                                    Dashboard
+                                    POS Kasir
+                                </NavLink>
+                                <NavLink
+                                    href={route('attendance.status')}
+                                    active={route().current('attendance.status')}
+                                >
+                                    Status Shift
                                 </NavLink>
                             </div>
                         </div>
@@ -128,11 +158,39 @@ export default function AuthenticatedLayout({ header, children }) {
                     }
                 >
                     <div className="space-y-1 pb-3 pt-2">
+                        {isOwner && (
+                            <>
+                                <ResponsiveNavLink
+                                    href={route('dashboard')}
+                                    active={route().current('dashboard')}
+                                >
+                                    Dashboard
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('products.index')}
+                                    active={route().current('products.*')}
+                                >
+                                    Inventory
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('stocks.index')}
+                                    active={route().current('stocks.*')}
+                                >
+                                    Stok Masuk
+                                </ResponsiveNavLink>
+                            </>
+                        )}
                         <ResponsiveNavLink
-                            href={route('dashboard')}
-                            active={route().current('dashboard')}
+                            href={route('pos.index')}
+                            active={route().current('pos.index')}
                         >
-                            Dashboard
+                            POS Kasir
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('attendance.status')}
+                            active={route().current('attendance.status')}
+                        >
+                            Status Shift
                         </ResponsiveNavLink>
                     </div>
 

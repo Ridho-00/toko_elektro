@@ -1,3 +1,28 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@media print {
+    /* Hide everything on the page */
+    body * {
+        visibility: hidden;
+        background: transparent !important;
+    }
+    /* Show only the receipt */
+    .print-receipt-wrapper, .print-receipt-wrapper * {
+        visibility: visible;
+    }
+    .print-receipt-wrapper {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: 80mm; /* or 58mm depending on paper */
+        padding: 0;
+        margin: 0;
+    }
+    /* Hide headers/footers in Chrome print settings if possible */
+    @page {
+        margin: 0;
+    }
+}
